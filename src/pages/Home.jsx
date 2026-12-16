@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Lenis from '@studio-freight/lenis';
 import Navbar from '../components/landing/Navbar';
 import TopAnnouncementBar from '../components/landing/TopAnnouncementBar';
+import SnowfallOverlay from '../components/landing/SnowfallOverlay';
 import { fetchVisitBannerConfig, loadLocalBannerConfig } from '../lib/clinicStore';
 import Hero from '../components/landing/Hero';
 import TreatmentsBento from '../components/landing/TreatmentsBento';
@@ -50,6 +51,7 @@ export default function Home() {
 
   return (
     <div className="font-sans antialiased" style={{ background: '#050d1f', color: '#fff' }}>
+      <SnowfallOverlay />
       <TopAnnouncementBar config={bannerConfig} />
       <Navbar hasTopBar={bannerConfig.enabled} />
       <Hero />
