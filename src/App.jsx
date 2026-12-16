@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -6,9 +7,9 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import Home from './pages/Home';
-import TreatmentGallery from './pages/TreatmentGallery';
-import DoctorPanel from './pages/DoctorPanel';
-// Add page imports here
+
+const TreatmentGallery = lazy(() => import('./pages/TreatmentGallery'));
+const DoctorPanel = lazy(() => import('./pages/DoctorPanel'));
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -35,12 +36,20 @@ const AuthenticatedApp = () => {
 
   // Render the main app
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/galeria/:slug" element={<TreatmentGallery />} />
-      <Route path="/doctor" element={<DoctorPanel />} />
-      <Route path="*" element={<PageNotFound />} />
-    </Routes>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center" style={{ background: '#050d1f' }}>
+          <div className="w-8 h-8 border-2 border-[#D4AF37]/30 border-t-[#D4AF37] rounded-full animate-spin" />
+        </div>
+      }
+    >
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/galeria/:slug" element={<TreatmentGallery />} />
+        <Route path="/doctor" element={<DoctorPanel />} />
+        <Route path="*" element={<PageNotFound />} />
+      </Routes>
+    </Suspense>
   );
 };
 

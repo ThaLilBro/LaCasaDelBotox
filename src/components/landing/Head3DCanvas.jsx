@@ -520,10 +520,29 @@ export default function Head3DCanvas({ activeZone, hoveredZone, onSelect, onHove
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     let rafId = 0;
+    let isVisible = true;
+
+    const visObserver = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !rafId) {
+          rafId = requestAnimationFrame(animate);
+        } else if (!isVisible && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0.02 }
+    );
+    visObserver.observe(container);
 
     const projVec = new THREE.Vector3();
 
     const animate = (now) => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
       const t = now * 0.001;
       const { activeId, hoverId, morphStart, morphFull, zoneProjectionRef: projRef } = stateRef.current;
 
@@ -585,6 +604,7 @@ export default function Head3DCanvas({ activeZone, hoveredZone, onSelect, onHove
 
     return () => {
       cancelAnimationFrame(rafId);
+      visObserver.disconnect();
       resizeObserver.disconnect();
       domEl.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);

@@ -13,21 +13,18 @@ export default function SnowfallOverlay() {
 
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = width;
+      canvas.height = height;
     };
 
     resize();
     window.addEventListener('resize', resize);
 
-    const count = Math.min(85, Math.max(40, Math.floor(width / 18)));
+    const count = Math.min(45, Math.max(24, Math.floor(width / 32)));
     const flakes = Array.from({ length: count }, (_, i) => {
       const depth = 0.35 + Math.random() * 0.65; // parallax layer
       return {
